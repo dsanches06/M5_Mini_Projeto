@@ -28,9 +28,9 @@ import timeLogRoutes from "./routes/timeLogRoutes.js";
 import statisticsRoutes from "./routes/statisticsRoutes.js";
 import logger from "./middlewares/loggerMiddleware.js";
 
-const app = express();
-
 dotenv.config();
+
+const app = express();
 
 app.use(express.json());
 app.use(
@@ -40,6 +40,16 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true }));
 app.use(logger);
+
+/* Health Check Endpoint */
+app.get("/health", (req, res) => {
+  res.json({
+    status: "OK",
+    message: "ClickUp API is running",
+    timestamp: new Date().toISOString(),
+    port: process.env.PORT || 3000,
+  });
+});
 
 app.use("/projects", projectRoutes);
 app.use("/users", userRoutes);

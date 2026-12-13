@@ -4,48 +4,104 @@ Uma API RESTful criada com Node.js, Express e MySQL para gerir tarefas, utilizad
 
 ## 📌 Visão Geral
 
-Este projeto está organizado como um monorepo com duas pastas principais:
+Este projeto está organizado como um monorepo com três pastas principais:
 
-- `backend/` - API em Node.js + Express com MySQL
-- `frontend/` - aplicação em TypeScript + Vite
+- **`DB/backend/`** - API em Node.js + Express com MySQL
+- **`TS/frontend/`** - Frontend em TypeScript + Vite
+- **`REACT/clickUp/`** - Frontend em React + TypeScript + Vite
 
-## 🚀 Começando
+## 🚀 Quick Start
 
-### 1. Clonar o repositório
+Para uma configuração rápida e completa, consulte [SETUP.md](SETUP.md).
+
+### Inicio Rápido (3 Terminais)
 
 ```bash
-git clone https://github.com/dsanches06/M5_Mini_Projeto.git
-cd M5_Mini_Projeto
+# Terminal 1: Backend (porta 3000)
+cd DB/backend && npm start
+
+# Terminal 2: Frontend TS
+cd TS/frontend && npm watch
+
+# Terminal 3: Frontend React (porta 5173)
+cd REACT/clickUp && npm run dev
 ```
 
-### 2. Instalar dependências
+## 📋 Pré-requisitos
 
-No diretório raiz:
+- Node.js 18+
+- MySQL 8.0+
+- npm ou yarn
+
+## 🔧 Configuração Detalhada
+
+### 1. Backend (Node.js + Express)
 
 ```bash
+cd DB/backend
 npm install
+npm start
 ```
 
-Isso instala as dependências para o `backend` e o `frontend`, pois o projeto utiliza npm workspaces.
-
-### 3. Configurar o banco de dados
-
-No MySQL, execute o script de criação de tabelas:
-
-```bash
-mysql -u seu_usuario -p < backend/database-init.sql
-```
-
-### 4. Configurar variáveis de ambiente
-
-Crie um arquivo `.env` dentro de `backend/src/` com o seguinte conteúdo:
-
+Variáveis de ambiente já configuradas em `DB/backend/src/.env`:
 ```env
 DB_HOST=localhost
-DB_USER=seu_usuario
-DB_PASSWORD=sua_senha
-DB_NAME=database
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME=clickup_db
+DB_PORT=3306
 PORT=3000
+```
+
+✅ Backend disponível em: **http://localhost:3000**
+
+### 2. Frontend TypeScript
+
+```bash
+cd TS/frontend
+npm install
+npm build      # ou npm watch para desenvolvimento
+```
+
+Variáveis configuradas em `TS/frontend/.env`:
+```env
+VITE_API_BASE_URL=http://localhost:3000
+VITE_API_TIMEOUT=30000
+```
+
+### 3. Frontend React (ClickUp)
+
+```bash
+cd REACT/clickUp
+npm install
+npm run dev
+```
+
+Variáveis configuradas em `REACT/clickUp/.env`:
+```env
+VITE_API_BASE_URL=http://localhost:3000
+VITE_API_TIMEOUT=30000
+```
+
+✅ Frontend React disponível em: **http://localhost:5173**
+
+## 🔗 Integração Frontend-Backend
+
+Ambos os frontends estão configurados para acessar o backend automaticamente:
+
+### TypeScript Frontend
+- **Config**: [src/api/config.ts](TS/frontend/src/api/config.ts)
+- **Constants**: [src/api/utils/constants.ts](TS/frontend/src/api/utils/constants.ts)
+
+### React Frontend
+- **API Client**: [src/api.ts](REACT/clickUp/src/api.ts)
+
+Uso:
+```typescript
+import { apiGet, apiPost } from './api';
+
+const users = await apiGet<User[]>('/users');
+const newUser = await apiPost<User>('/users', userData);
 ```
 
 ### 5. Executar o backend

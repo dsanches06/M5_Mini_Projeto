@@ -1,6 +1,14 @@
 DROP DATABASE IF EXISTS clickup_db;
 CREATE DATABASE clickup_db;
 USE clickup_db;
+
+-- Tabela de Referência de Roles
+CREATE TABLE roles (
+	id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(20) NOT NULL,
+    flow_order INT
+);
+
 /* Users */
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -9,7 +17,11 @@ CREATE TABLE users (
     phone VARCHAR(20) NOT NULL,
     active BOOLEAN DEFAULT TRUE,
     gender VARCHAR(20) NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    role_id INT DEFAULT 2,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (role_id)
+        REFERENCES roles (id)
+        ON DELETE CASCADE
 );
 /* Project Status */
 CREATE TABLE project_status (
@@ -17,6 +29,7 @@ CREATE TABLE project_status (
     name VARCHAR(100) NOT NULL,
     flow_order INT
 );
+
 /* Project */
 CREATE TABLE project (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -29,6 +42,40 @@ CREATE TABLE project (
         REFERENCES project_status (id)
         ON DELETE CASCADE
 );
+
+/* Meeting Summaries */
+CREATE TABLE meeting_summaries (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    project_id INT,
+    original_text VARCHAR(300) NOT NULL,
+    summary VARCHAR(200),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (project_id)
+        REFERENCES project (id)
+        ON DELETE CASCADE
+);
+
+-- Tabela Principal de Sessões de Chat
+CREATE TABLE conversations (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabela de Mensagens (Histórico)
+CREATE TABLE chat_history (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    conversation_id INT NOT NULL,
+    role_id INT NOT NULL,
+    content TEXT NOT NULL,
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (conversation_id)
+        REFERENCES conversations (id)
+        ON DELETE CASCADE,
+     FOREIGN KEY (role_id)
+        REFERENCES roles (id)
+);
+
 /* Task Meta-data */
 CREATE TABLE task_status (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -117,7 +164,7 @@ CREATE TABLE favorite_task (
     task_id INT NOT NULL,
     user_id INT NOT NULL,
     marked_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uniq_favorite_task (task_id, user_id),
+    UNIQUE KEY uniq_favorite_task (task_id , user_id),
     FOREIGN KEY (task_id)
         REFERENCES task (id)
         ON DELETE CASCADE,
@@ -320,6 +367,10 @@ CREATE TABLE sprint_tasks (
 -- =====================================================
 -- 2. INSERÇÃO DE DADOS SINCRONIZADOS
 -- =====================================================
+
+/* roles */
+INSERT INTO roles (id, name, flow_order) VALUES (1,'ADMIN',1), (2,'USER',2), (3,'MODEL',3);
+
 /* 10 Users */
 INSERT INTO users (id, name, email, phone, gender) VALUES
 (1, 'Ana Silva', 'ana@dev.com', '555-0101', 'Female'), 
